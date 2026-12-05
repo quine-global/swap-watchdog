@@ -24,7 +24,9 @@ jobs:
       matrix:
         include:
           - arch: amd64
-            runner: runner-x86-linux
+            # nuknuk (an Intel NUC), to keep zeus's memory for the heavy
+            # builds; app-build runs in podman.
+            runner: runner-x86-linux-slow
           - arch: arm64
             runner: runner-arm64-linux
     runs-on: ${{ matrix.runner }}
