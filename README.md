@@ -76,7 +76,10 @@ fresh at crisis time:
   `kdotool windowactivate`. No process spawn happens at the moment it's
   needed.
 - Closing the GUI's window (the X button) just re-minimizes it rather than
-  exiting — it has to keep running to be revealed again later.
+  exiting — it has to keep running to be revealed again later. A close
+  while it isn't the active window (logout, where KWin closes every window)
+  quits it instead, or logout waits about 2 minutes on it; anything else
+  that closes it that way gets it restarted by its service.
 - Both services get `OOMScoreAdjust=-1000` in their systemd units, so
   neither is itself a candidate for the kernel OOM killer or
   `systemd-oomd` exactly when memory is critical.

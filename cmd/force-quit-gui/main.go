@@ -212,7 +212,18 @@ func main() {
 
 	// Closing the window just hides it — this process must keep running so
 	// the watchdog can reveal it again later without spawning anything new.
+	//
+	// Except when it isn't the active window: the user closes it while
+	// using it (its close button, Alt+F4), but at logout KWin closes every
+	// window, this one minimized, and waited about 2 minutes on it before
+	// giving up (2026-12-05, quine-linux's first-boot setup). So a close
+	// while inactive quits. If that was something else (Close from the
+	// taskbar), its service restarts it (Restart=always), minimized.
 	win.Connect("delete-event", func() bool {
+		if !win.IsActive() {
+			gtk.MainQuit()
+			return false
+		}
 		win.Iconify()
 		return true
 	})
