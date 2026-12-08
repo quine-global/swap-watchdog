@@ -1,7 +1,11 @@
 # Dependabot on the forge (quine-global/dependabot-core, forgejo/README.md):
 # Dependabot's version 2 format; every daily run checks everything (no
-# schedules, groups or ignore rules yet).
+# schedules).
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
+    ignore:
+      # 0.6.4 doesn't build: gdk/gdk_since_3_22.go, "undefined: callback".
+      - dependency-name: github.com/gotk3/gotk3
+        versions: ["0.6.4"]
