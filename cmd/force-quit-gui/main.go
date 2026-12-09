@@ -22,6 +22,20 @@ import (
 
 const refreshIntervalMs = 2000
 
+// The process list's columns: PID, Name, RSS (MB), Swap (MB), Total (MB) as
+// shown, then RSS, swap and total in KB, hidden, which the MB columns sort by
+// (as text, "100.0" came before "20.0"). setRow (liststore.go) fills them.
+const (
+	colPID = iota
+	colName
+	colRSS
+	colSwap
+	colTotal
+	colRSSKB
+	colSwapKB
+	colTotalKB
+)
+
 type procInfo struct {
 	pid     int
 	name    string
@@ -255,19 +269,6 @@ func main() {
 	label.SetHAlign(gtk.ALIGN_START)
 	box.PackStart(label, false, false, 0)
 
-	// Columns: PID, Name, RSS (MB), Swap (MB), Total (MB) as shown, then
-	// RSS, swap and total in KB, hidden, which the MB columns sort by (as
-	// text, "100.0" came before "20.0").
-	const (
-		colPID = iota
-		colName
-		colRSS
-		colSwap
-		colTotal
-		colRSSKB
-		colSwapKB
-		colTotalKB
-	)
 	store, _ := gtk.ListStoreNew(
 		glib.TYPE_INT, glib.TYPE_STRING, glib.TYPE_STRING, glib.TYPE_STRING, glib.TYPE_STRING,
 		glib.TYPE_INT64, glib.TYPE_INT64, glib.TYPE_INT64,
@@ -357,19 +358,7 @@ func main() {
 				iter = store.Append()
 				rows[p.pid] = iter
 			}
-			store.Set(iter,
-				[]int{colPID, colName, colRSS, colSwap, colTotal, colRSSKB, colSwapKB, colTotalKB},
-				[]interface{}{
-					p.pid,
-					p.name,
-					fmt.Sprintf("%.1f", float64(p.rssKB)/1024),
-					fmt.Sprintf("%.1f", float64(p.swapKB)/1024),
-					fmt.Sprintf("%.1f", float64(p.totalKB)/1024),
-					p.rssKB,
-					p.swapKB,
-					p.totalKB,
-				},
-			)
+			setRow(store, iter, p)
 		}
 		for pid, iter := range rows {
 			if !seen[pid] {
