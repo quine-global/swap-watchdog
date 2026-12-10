@@ -46,3 +46,4 @@ jobs:
           registry-username: ${{ secrets.REGISTRY_USERNAME || vars.REGISTRY_USER || github.actor }}
           registry-password: ${{ secrets.REGISTRY_PASSWORD || secrets.REGISTRY_TOKEN }}
           signing-key: ${{ secrets.RPM_SIGNING_KEY }}
+          signing-passphrase: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
